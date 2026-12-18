@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy-950: #0F1F2B;
+  --color-navy-900: #172D3D;
+  --color-navy-800: #1E3A4F;
+  --color-navy-700: #284C66;
+  --color-gold-600: #B08540;
+  --color-gold-500: #C69A55;
+  --color-gold-400: #D4AE72;
+  --color-gold-100: #F7F1E5;
+  --color-warm-white: #F3F2ED;
+  --color-warm-gray: #E6E4DC;
+  --color-charcoal: #343A40;
+  --color-slate-body: #4A5560;
+
+  --font-heading: "Manrope", "Noto Sans Ethiopic", system-ui, sans-serif;
+  --font-sans: "Inter", "Noto Sans Ethiopic", system-ui, sans-serif;
+  --font-ethiopic: "Noto Sans Ethiopic", system-ui, sans-serif;
+}
+
+:root {
+  --kolash-navy: #172D3D;
+  --kolash-gold: #C69A55;
+  --kolash-warm-white: #F3F2ED;
+  --kolash-charcoal: #343A40;
+  --kolash-white: #FFFFFF;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #FFFFFF;
+  color: #343A40;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+/* Ethiopic script polish */
+[lang="am"] body,
+[lang="am"] h1,
+[lang="am"] h2,
+[lang="am"] h3,
+[lang="am"] h4,
+[lang="am"] p,
+[lang="am"] span,
+[lang="am"] a,
+[lang="am"] button {
+  font-family: "Noto Sans Ethiopic", "Manrope", sans-serif;
+}
+
+/* Subtle architectural grid & reveal animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Focus visibility for keyboard accessibility */
+:focus-visible {
+  outline: 2px solid #C69A55;
+  outline-offset: 2px;
+}
+
+/* Architectural subtle blueprint grid background */
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(23, 45, 61, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 45, 61, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-navy-grid {
+  background-image:
+    linear-gradient(to right, rgba(198, 154, 85, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(198, 154, 85, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
