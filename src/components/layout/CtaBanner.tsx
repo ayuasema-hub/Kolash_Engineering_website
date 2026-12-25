@@ -7,6 +7,7 @@ interface CtaBannerProps {
   subtitle: string;
   buttonLabel: string;
   href?: string;
+  imageUrl?: string;
 }
 
 export function CtaBanner({
@@ -14,13 +15,14 @@ export function CtaBanner({
   subtitle,
   buttonLabel,
   href = "/contact",
+  imageUrl = "/images/debre-birhan-skyline.jpg",
 }: CtaBannerProps) {
   return (
     <section className="relative bg-[#172D3D] overflow-hidden">
       <div className="absolute inset-0">
         <Image
-          src="/images/debre-birhan-skyline.jpg"
-          alt="Debre Birhan architectural skyline"
+          src={imageUrl}
+          alt="Corporate engineering backdrop"
           fill
           sizes="100vw"
           className="object-cover object-center opacity-20"

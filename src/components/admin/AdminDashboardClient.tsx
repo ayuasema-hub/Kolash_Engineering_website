@@ -145,16 +145,21 @@ export function AdminDashboardClient({
     <div className="min-h-screen flex bg-[#F3F2ED]">
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#172D3D] text-white flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#172D3D] text-white flex flex-col transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="h-16 px-5 border-b border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <KolashSymbol variant="dark-bg" size={32} />
-            <div className="leading-none">
-              <span className="font-heading font-extrabold text-sm tracking-wider block">
-                KOLASH CMS
+          <div className="flex items-center gap-2.5 min-w-0">
+            <KolashSymbol
+              variant="dark-bg"
+              size={32}
+              logoUrl={store.settings.logo_url}
+              alt={store.settings.company_name_en}
+            />
+            <div className="leading-none min-w-0">
+              <span className="font-heading font-extrabold text-sm tracking-wider block truncate">
+                {(store.settings.brand_title_en || "KOLASH").toUpperCase()} CMS
               </span>
               <span className="text-[10px] font-semibold text-[#C69A55] uppercase tracking-widest">
                 Admin Panel

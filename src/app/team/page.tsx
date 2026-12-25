@@ -11,20 +11,22 @@ import { getCurrentLocale } from "@/lib/i18n/locale";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Our Team",
-  description:
-    "Leadership, engineering, architectural, and technical supervision roles at Kolash Construction Group.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getPublicContent();
+  return {
+    title: "Our Team",
+    description: `Leadership, engineering, architectural, and technical supervision roles at ${settings.company_name_en}.`,
+  };
+}
 
 export default async function TeamPage() {
   const locale = await getCurrentLocale();
-  const dict = getDictionary(locale);
   const { settings, employees } = await getPublicContent();
+  const dict = getDictionary(locale, settings);
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} settings={settings} />
 
       <main className="flex-1">
         <PageHero
@@ -37,7 +39,11 @@ export default async function TeamPage() {
 
         <section className="py-14 md:py-20 bg-[#F3F2ED]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <TeamDirectoryClient locale={locale} employees={employees} />
+            <TeamDirectoryClient
+              locale={locale}
+              employees={employees}
+              settings={settings}
+            />
 
             {/* Collaborative Engineering Culture Strip */}
             <div className="bg-white rounded-2xl border border-[#E6E4DC] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center shadow-sm">
@@ -69,6 +75,7 @@ export default async function TeamPage() {
           heading={dict.home.ctaHeading}
           subtitle={dict.home.ctaSubtitle}
           buttonLabel={dict.home.contactUs}
+          imageUrl={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
         />
       </main>
 

@@ -6,18 +6,20 @@ import { useState } from "react";
 import { KolashSymbol } from "@/components/brand/KolashLogo";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { pickLocalized } from "@/lib/i18n/utils";
-import type { EmployeeItem, Locale } from "@/types/database";
+import type { CompanySettings, EmployeeItem, Locale } from "@/types/database";
 
 interface TeamDirectoryClientProps {
   locale: Locale;
   employees: EmployeeItem[];
+  settings?: Partial<CompanySettings>;
 }
 
 export function TeamDirectoryClient({
   locale,
   employees,
+  settings,
 }: TeamDirectoryClientProps) {
-  const dict = getDictionary(locale);
+  const dict = getDictionary(locale, settings);
   const [department, setDepartment] = useState<string>("all");
 
   const hasPlaceholders = employees.some((e) => e.is_placeholder);
@@ -84,8 +86,13 @@ export function TeamDirectoryClient({
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-[#172D3D] via-[#1E3A4F] to-[#0F1F2B] flex flex-col items-center justify-center p-6 text-center">
-                    <div className="w-20 h-20 rounded-full bg-white/10 border border-[#C69A55]/40 flex items-center justify-center mb-3">
-                      <KolashSymbol variant="dark-bg" size={42} />
+                    <div className="w-20 h-20 rounded-full bg-white/10 border border-[#C69A55]/40 flex items-center justify-center mb-3 overflow-hidden">
+                      <KolashSymbol
+                        variant="dark-bg"
+                        size={42}
+                        logoUrl={settings?.logo_url || null}
+                        alt={name}
+                      />
                     </div>
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-[#C69A55]">
                       {dict.team.departments[emp.department]}

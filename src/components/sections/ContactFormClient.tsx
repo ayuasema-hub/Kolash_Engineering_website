@@ -4,11 +4,12 @@ import { AlertCircle, CheckCircle2, Send } from "lucide-react";
 import { useState } from "react";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { pickLocalized } from "@/lib/i18n/utils";
-import type { Locale, ServiceItem } from "@/types/database";
+import type { CompanySettings, Locale, ServiceItem } from "@/types/database";
 
 interface ContactFormClientProps {
   locale: Locale;
   services: ServiceItem[];
+  settings?: Partial<CompanySettings>;
   initialService?: string;
   initialSubject?: string;
 }
@@ -16,10 +17,11 @@ interface ContactFormClientProps {
 export function ContactFormClient({
   locale,
   services,
+  settings,
   initialService = "general",
   initialSubject = "",
 }: ContactFormClientProps) {
-  const dict = getDictionary(locale);
+  const dict = getDictionary(locale, settings);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");

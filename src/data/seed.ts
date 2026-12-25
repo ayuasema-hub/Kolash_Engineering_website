@@ -5,6 +5,13 @@ export const initialSeedStore: CmsStore = {
     id: "default",
     company_name_en: "KOLASH CONSTRUCTION GROUP",
     company_name_am: "ኮላሽ ኮንስትራክሽን ግሩፕ",
+    brand_title_en: "KOLASH",
+    brand_title_am: "ኮላሽ",
+    brand_subtitle_en: "CONSTRUCTION GROUP",
+    brand_subtitle_am: "ኮንስትራክሽን ግሩፕ",
+    logo_url: null,
+    logo_display_mode: "symbol_and_text",
+    favicon_url: null,
     slogan_en: "Engineering Excellence. Built on Trust.",
     slogan_am: "የምህንድስና ብቃት። በእምነት የተገነባ።",
     hero_eyebrow_en: "ENGINEERING • DESIGN • CONSULTANCY",
@@ -17,12 +24,32 @@ export const initialSeedStore: CmsStore = {
       "A professional engineering consultancy based in Debre Birhan, Ethiopia, delivering reliable architectural design, structural engineering, and construction supervision solutions.",
     hero_description_am:
       "መቀመጫውን በደብረ ብርሃን፣ ኢትዮጵያ ያደረገ የምህንድስና ማማከር ድርጅት፤ አስተማማኝ የአርክቴክቸር ዲዛይን፣ መዋቅራዊ ምህንድስና እና የግንባታ ቁጥጥር አገልግሎቶችን ያቀርባል።",
+    hero_image_url: "/images/hero-building.jpg",
     about_title_en: "A Commitment to Engineering Excellence.",
     about_title_am: "ለምህንድስና ብቃት ያለን ቁርጠኝነት።",
     about_description_en:
       "Kolash Construction Group is an engineering consultancy based in Debre Birhan, Ethiopia, providing disciplined engineering advisory, architectural design, structural analysis, and construction supervision services for public and private clients.",
     about_description_am:
       "ኮላሽ ኮንስትራክሽን ግሩፕ በደብረ ብርሃን፣ ኢትዮጵያ የሚገኝ የምህንድስና ማማከር ድርጅት ሲሆን ለመንግስት እና ለግል ደንበኞች ጥራት ያለው የምህንድስና ምክር፣ የአርክቴክቸር ዲዛይን፣ መዋቅራዊ ትንተና እና የግንባታ ቁጥጥር አገልግሎት ይሰጣል።",
+    about_image_url: "/images/debre-birhan-skyline.jpg",
+    vision_en:
+      "To be a trusted engineering consultancy recognized across Ethiopia for technical clarity, sustainable design, and enduring structural quality.",
+    vision_am:
+      "በቴክኒካዊ ጥራት፣ በዘላቂ ዲዛይን እና በጠንካራ መዋቅራዊ አስተማማኝነት በመላው ኢትዮጵያ የሚታመን የምህንድስና ማማከር ተቋም መሆን።",
+    mission_en:
+      "To deliver safe, practical, and cost-conscious engineering and architectural solutions backed by disciplined supervision and client trust.",
+    mission_am:
+      "በጠንካራ ቁጥጥር እና በደንበኛ እምነት የተደገፈ ደህንነቱ የተጠበቀ፣ ተግባራዊ እና ወጪ ቆጣቢ የምህንድስና እና የአርክቴክቸር መፍትሄዎችን ማቅረብ።",
+    cta_heading_en: "Let's build something meaningful together.",
+    cta_heading_am: "ትርጉም ያለው ግንባታ በጋራ እንገንባ።",
+    cta_subtitle_en:
+      "Have an engineering consultancy, architectural design, or construction supervision inquiry? Connect with our team in Debre Birhan.",
+    cta_subtitle_am:
+      "የምህንድስና ማማከር፣ የአርክቴክቸር ዲዛይን ወይም የግንባታ ቁጥጥር ጥያቄ አለዎት? በደብረ ብርሃን የሚገኘውን ቡድናችንን ያግኙ።",
+    cta_button_en: "Contact Us",
+    cta_button_am: "ያግኙን",
+    footer_rights_en: "All rights reserved.",
+    footer_rights_am: "መብቱ በህግ የተጠበቀ ነው።",
     location_en: "Debre Birhan, Ethiopia",
     location_am: "ደብረ ብርሃን፣ ኢትዮጵያ",
     office_address_en: "Debre Birhan, North Shewa, Amhara Region, Ethiopia (Exact street address configurable in Admin Settings)",

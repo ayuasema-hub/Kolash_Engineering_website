@@ -39,8 +39,8 @@ export default async function ProjectDetailPage({
 }) {
   const { slug } = await params;
   const locale = await getCurrentLocale();
-  const dict = getDictionary(locale);
   const { settings, projects, services } = await getPublicContent();
+  const dict = getDictionary(locale, settings);
   const project = projects.find((p) => p.slug === slug);
 
   if (!project) {
@@ -90,7 +90,7 @@ export default async function ProjectDetailPage({
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} settings={settings} />
 
       <main className="flex-1">
         <PageHero
@@ -269,6 +269,7 @@ export default async function ProjectDetailPage({
           heading={dict.home.ctaHeading}
           subtitle={dict.home.ctaSubtitle}
           buttonLabel={dict.home.contactUs}
+          imageUrl={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
         />
       </main>
 

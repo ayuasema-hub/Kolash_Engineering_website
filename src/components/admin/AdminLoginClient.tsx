@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Lock, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { KolashLogo } from "@/components/brand/KolashLogo";
+import type { CompanySettings } from "@/types/database";
 
 interface AdminLoginClientProps {
   backendMode: "supabase" | "development";
+  settings?: Partial<CompanySettings>;
 }
 
-export function AdminLoginClient({ backendMode }: AdminLoginClientProps) {
+export function AdminLoginClient({ backendMode, settings }: AdminLoginClientProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -45,14 +47,14 @@ export function AdminLoginClient({ backendMode }: AdminLoginClientProps) {
     <div className="min-h-screen bg-[#172D3D] bg-navy-grid flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center">
-          <KolashLogo variant="dark-bg" showSlogan />
+          <KolashLogo variant="dark-bg" showSlogan settings={settings} />
         </div>
 
         <div className="bg-white rounded-2xl shadow-2xl border border-white/10 p-7 sm:p-8 space-y-6">
           <div className="flex items-center justify-between gap-3 border-b border-[#E6E4DC] pb-4">
             <div>
               <h1 className="font-heading text-xl font-extrabold text-[#172D3D]">
-                KOLASH CMS Sign In
+                {(settings?.brand_title_en || "KOLASH").toUpperCase()} CMS Sign In
               </h1>
               <p className="text-xs text-[#4A5560] mt-0.5">
                 Authorized administrators only

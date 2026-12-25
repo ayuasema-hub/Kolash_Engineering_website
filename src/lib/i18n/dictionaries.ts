@@ -1,4 +1,5 @@
-import type { Locale } from "@/types/database";
+import type { CompanySettings, Locale } from "@/types/database";
+import { pickLocalized } from "@/lib/i18n/utils";
 
 export interface Dictionary {
   nav: {
@@ -723,6 +724,167 @@ export const dictionaries: Record<Locale, Dictionary> = {
   },
 };
 
-export function getDictionary(locale: Locale): Dictionary {
-  return dictionaries[locale] ?? dictionaries.en;
+export function getDictionary(
+  locale: Locale,
+  settings?: Partial<CompanySettings>
+): Dictionary {
+  const base = dictionaries[locale] ?? dictionaries.en;
+  if (!settings) return base;
+
+  const companyName =
+    pickLocalized(
+      locale,
+      settings.company_name_en || "",
+      settings.company_name_am || ""
+    ) || (locale === "am" ? "ኮላሽ ኮንስትራክሽን ግሩፕ" : "Kolash Construction Group");
+
+  const brandTitle =
+    pickLocalized(
+      locale,
+      settings.brand_title_en || "",
+      settings.brand_title_am || ""
+    ) || (locale === "am" ? "ኮላሽ" : "KOLASH");
+
+  const location =
+    pickLocalized(
+      locale,
+      settings.location_en || "",
+      settings.location_am || ""
+    ) || (locale === "am" ? "ደብረ ብርሃን፣ ኢትዮጵያ" : "Debre Birhan, Ethiopia");
+
+  const cityName = location.split(/[,፣]/)[0]?.trim() || location;
+
+  const vision = pickLocalized(
+    locale,
+    settings.vision_en || "",
+    settings.vision_am || ""
+  );
+  const mission = pickLocalized(
+    locale,
+    settings.mission_en || "",
+    settings.mission_am || ""
+  );
+  const ctaHeading = pickLocalized(
+    locale,
+    settings.cta_heading_en || "",
+    settings.cta_heading_am || ""
+  );
+  const ctaSubtitle = pickLocalized(
+    locale,
+    settings.cta_subtitle_en || "",
+    settings.cta_subtitle_am || ""
+  );
+  const ctaButton = pickLocalized(
+    locale,
+    settings.cta_button_en || "",
+    settings.cta_button_am || ""
+  );
+  const footerRights =
+    pickLocalized(
+      locale,
+      settings.footer_rights_en || "",
+      settings.footer_rights_am || ""
+    ) || (locale === "am" ? "መብቱ በህግ የተጠበቀ ነው።" : "All rights reserved.");
+
+  if (locale === "am") {
+    return {
+      ...base,
+      home: {
+        ...base.home,
+        aboutEyebrow: `01 / ስለ ${brandTitle}`,
+        projectsSubheading: `የአገልግሎት ወሰናችንን የሚያሳዩ የናሙና ፕሮጀክቶች። የተረጋገጡ የ${brandTitle} ፕሮጀክቶች በቀጥታ በአስተዳደር ሲስተሙ ይተዳደራሉ።`,
+        teamDescription: `${companyName} ለቴክኒካዊ ጥራት የተሰጡ መሐንዲሶችን፣ አርክቴክቶችን፣ መዋቅራዊ ባለሙያዎችን እና የግንባታ ተቆጣጣሪዎችን ያቀፈ ነው።`,
+        whyEyebrow: `ለምን ${brandTitle}?`,
+        whyItems: base.home.whyItems.map((item, idx) =>
+          idx === 3 ? { ...item, title: `የ${cityName} ትኩረት` } : item
+        ),
+        ctaHeading: ctaHeading || base.home.ctaHeading,
+        ctaSubtitle:
+          ctaSubtitle ||
+          `የምህንድስና ማማከር፣ የአርክቴክቸር ዲዛይን ወይም የግንባታ ቁጥጥር ጥያቄ አለዎት? በ${cityName} የሚገኘውን ቡድናችንን ያግኙ።`,
+        contactUs: ctaButton || base.home.contactUs,
+      },
+      about: {
+        ...base.about,
+        subtitle: `ስለ ${companyName} እና በኢትዮጵያ ስለምናደርገው የምህንድስና አገልግሎት ይወቁ።`,
+        whoWeAreHeading: `መቀመጫውን በ${location} ያደረገ የምህንድስና ማማከር ድርጅት`,
+        historyBody: `${companyName} አስተማማኝ የምህንድስና ማማከር፣ የአርክቴክቸር ዲዛይን፣ መዋቅራዊ ምህንድስና እና የግንባታ ቁጥጥር አገልግሎቶችን ለመስጠት የተቋቋመ ድርጅት ነው። የድርጅቱ ኦፊሴላዊ መረጃዎች እና የተረጋገጡ ስኬቶች በአስተዳደር ፖርታሉ በኩል በግልጽ ይዘመናሉ።`,
+        visionBody: vision || base.about.visionBody,
+        missionBody: mission || base.about.missionBody,
+      },
+      team: {
+        ...base.team,
+        subtitle: `የ${companyName} የምህንድስና፣ የአርክቴክቸር እና የቴክኒክ የሥራ ሚናዎችን ይመልከቱ።`,
+      },
+      partners: {
+        ...base.partners,
+        collaboratorsIntro: `${companyName} ከመንግስት አካላት፣ ከሥራ ተቋራጮች፣ ከትምህርት ተቋማት እና ከግል አልሚዎች ጋር ያለውን ግልጽ አጋርነት ያከብራል።`,
+        opportunitiesBody: `በ${cityName}፣ በሰሜን ሸዋ እና በመላው ኢትዮጵያ ለጋራ ፕሮጀክቶች፣ ለቴክኒክ ማማከር እና ለተቋማዊ ትብብር ክፍት ነን።`,
+      },
+      news: {
+        ...base.news,
+        subtitle: `የ${companyName} ማስታወቂያዎች፣ የምህንድስና ዝመናዎች እና መጣጥፎች።`,
+      },
+      contact: {
+        ...base.contact,
+        subtitle: `በ${location} የሚገኘውን ${companyName}ን ያግኙ።`,
+        mapTitle: `${location} — የቦታ ካርታ`,
+        successMessage: `${companyName}ን ስለአገኙ እናመሰግናለን። ጥያቄዎ በቡድናችን እንዲታይ ተመዝግቧል።`,
+      },
+      footer: {
+        ...base.footer,
+        rightsReserved: `${companyName}። ${footerRights}`,
+      },
+    };
+  }
+
+  return {
+    ...base,
+    home: {
+      ...base.home,
+      aboutEyebrow: `01 / ABOUT ${brandTitle.toUpperCase()}`,
+      projectsSubheading: `Illustrative portfolio showcase demonstrating our service scope. Verified ${brandTitle} project records are managed directly via our CMS.`,
+      teamDescription: `${companyName} brings together engineering consultants, architects, structural specialists, and site supervisors committed to technical rigor.`,
+      whyEyebrow: `WHY ${brandTitle.toUpperCase()}`,
+      whyItems: base.home.whyItems.map((item, idx) =>
+        idx === 3 ? { ...item, title: `${cityName} Focus` } : item
+      ),
+      ctaHeading: ctaHeading || base.home.ctaHeading,
+      ctaSubtitle:
+        ctaSubtitle ||
+        `Have an engineering consultancy, architectural design, or construction supervision inquiry? Connect with our team in ${cityName}.`,
+      contactUs: ctaButton || base.home.contactUs,
+    },
+    about: {
+      ...base.about,
+      subtitle: `Learn about ${companyName} and our commitment to engineering excellence.`,
+      whoWeAreHeading: `Engineering Consultancy Based in ${location}`,
+      historyBody: `${companyName} is an engineering consultancy dedicated to providing dependable engineering advisory, architectural design, structural engineering, and construction supervision services. Our company information and verified project milestones are maintained transparently through our corporate portal as official records are published.`,
+      visionBody: vision || base.about.visionBody,
+      missionBody: mission || base.about.missionBody,
+    },
+    team: {
+      ...base.team,
+      subtitle: `Meet the engineering, architectural, and technical roles behind ${companyName}.`,
+    },
+    partners: {
+      ...base.partners,
+      collaboratorsIntro: `${companyName} values transparent partnerships with public authorities, contractors, academic institutions, and private developers.`,
+      opportunitiesBody: `We welcome joint ventures, technical consultancy partnerships, and institutional collaborations across ${cityName} and beyond.`,
+    },
+    news: {
+      ...base.news,
+      subtitle: `Company announcements, engineering updates, and insights from ${companyName}.`,
+    },
+    contact: {
+      ...base.contact,
+      subtitle: `Get in touch with ${companyName} in ${location}.`,
+      mapTitle: `${location} — Location Map`,
+      successMessage: `Thank you for contacting ${companyName}. Your inquiry has been recorded for review by our team.`,
+    },
+    footer: {
+      ...base.footer,
+      rightsReserved: `${companyName}. ${footerRights}`,
+    },
+  };
 }

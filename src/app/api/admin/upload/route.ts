@@ -13,6 +13,9 @@ const ALLOWED_MIME = new Set([
   "image/png",
   "image/webp",
   "image/svg+xml",
+  "image/gif",
+  "image/x-icon",
+  "image/vnd.microsoft.icon",
 ]);
 const MAX_BYTES = 5 * 1024 * 1024;
 

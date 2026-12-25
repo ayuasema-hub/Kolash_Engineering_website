@@ -6,18 +6,20 @@ import { ArrowRight, Info, MapPin, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { pickLocalized } from "@/lib/i18n/utils";
-import type { Locale, ProjectItem } from "@/types/database";
+import type { CompanySettings, Locale, ProjectItem } from "@/types/database";
 
 interface ProjectsGalleryClientProps {
   locale: Locale;
   projects: ProjectItem[];
+  settings?: Partial<CompanySettings>;
 }
 
 export function ProjectsGalleryClient({
   locale,
   projects,
+  settings,
 }: ProjectsGalleryClientProps) {
-  const dict = getDictionary(locale);
+  const dict = getDictionary(locale, settings);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<
     "all" | "completed" | "ongoing"

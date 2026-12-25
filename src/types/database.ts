@@ -4,10 +4,19 @@ export type ProjectStatus = "completed" | "ongoing" | "archived";
 export type InquiryStatus = "new" | "in_progress" | "replied" | "archived";
 export type UserRole = "super_admin" | "admin" | "editor" | "viewer";
 
+export type LogoDisplayMode = "symbol_and_text" | "image_only";
+
 export interface CompanySettings {
   id: string;
   company_name_en: string;
   company_name_am: string;
+  brand_title_en: string;
+  brand_title_am: string;
+  brand_subtitle_en: string;
+  brand_subtitle_am: string;
+  logo_url: string | null;
+  logo_display_mode: LogoDisplayMode;
+  favicon_url: string | null;
   slogan_en: string;
   slogan_am: string;
   hero_eyebrow_en: string;
@@ -18,10 +27,24 @@ export interface CompanySettings {
   hero_title_line2_am: string;
   hero_description_en: string;
   hero_description_am: string;
+  hero_image_url: string;
   about_title_en: string;
   about_title_am: string;
   about_description_en: string;
   about_description_am: string;
+  about_image_url: string;
+  vision_en: string;
+  vision_am: string;
+  mission_en: string;
+  mission_am: string;
+  cta_heading_en: string;
+  cta_heading_am: string;
+  cta_subtitle_en: string;
+  cta_subtitle_am: string;
+  cta_button_en: string;
+  cta_button_am: string;
+  footer_rights_en: string;
+  footer_rights_am: string;
   location_en: string;
   location_am: string;
   office_address_en: string;

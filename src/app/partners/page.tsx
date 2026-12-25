@@ -12,22 +12,24 @@ import { getCurrentLocale, pickLocalized } from "@/lib/i18n/locale";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Our Partners",
-  description:
-    "Verified institutional and industry collaborators of Kolash Construction Group.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getPublicContent();
+  return {
+    title: "Our Partners",
+    description: `Verified institutional and industry collaborators of ${settings.company_name_en}.`,
+  };
+}
 
 export default async function PartnersPage() {
   const locale = await getCurrentLocale();
-  const dict = getDictionary(locale);
   const { settings, partners } = await getPublicContent();
+  const dict = getDictionary(locale, settings);
 
   const hasPlaceholders = partners.some((p) => !p.is_verified);
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} settings={settings} />
 
       <main className="flex-1">
         <PageHero
@@ -166,6 +168,7 @@ export default async function PartnersPage() {
           heading={dict.home.ctaHeading}
           subtitle={dict.home.ctaSubtitle}
           buttonLabel={dict.home.contactUs}
+          imageUrl={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
         />
       </main>
 

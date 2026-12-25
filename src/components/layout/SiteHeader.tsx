@@ -7,16 +7,27 @@ import { useState } from "react";
 import { KolashLogo } from "@/components/brand/KolashLogo";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { Locale } from "@/types/database";
+import { pickLocalized } from "@/lib/i18n/utils";
+import type { CompanySettings, Locale } from "@/types/database";
 
 interface SiteHeaderProps {
   locale: Locale;
+  settings?: Partial<CompanySettings>;
 }
 
-export function SiteHeader({ locale }: SiteHeaderProps) {
+export function SiteHeader({ locale, settings }: SiteHeaderProps) {
   const pathname = usePathname();
-  const dict = getDictionary(locale);
+  const dict = getDictionary(locale, settings);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const companyName =
+    (settings &&
+      pickLocalized(
+        locale,
+        settings.company_name_en || "",
+        settings.company_name_am || ""
+      )) ||
+    "Kolash Construction Group";
 
   const navLinks = [
     { href: "/", label: dict.nav.home },
@@ -40,9 +51,9 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
         <Link
           href="/"
           className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C69A55] rounded"
-          aria-label="Kolash Construction Group Home"
+          aria-label={`${companyName} ${dict.nav.home}`}
         >
-          <KolashLogo variant="dark-bg" compact />
+          <KolashLogo variant="dark-bg" compact locale={locale} settings={settings} />
         </Link>
 
         {/* Desktop Navigation */}

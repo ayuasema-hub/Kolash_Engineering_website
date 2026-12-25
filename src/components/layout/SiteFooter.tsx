@@ -12,7 +12,7 @@ interface SiteFooterProps {
 }
 
 export function SiteFooter({ locale, settings }: SiteFooterProps) {
-  const dict = getDictionary(locale);
+  const dict = getDictionary(locale, settings);
   const location = pickLocalized(locale, settings.location_en, settings.location_am);
   const slogan = pickLocalized(locale, settings.slogan_en, settings.slogan_am);
 
@@ -30,7 +30,7 @@ export function SiteFooter({ locale, settings }: SiteFooterProps) {
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-4">
             <Link href="/" className="inline-block">
-              <KolashLogo variant="dark-bg" showSlogan={false} />
+              <KolashLogo variant="dark-bg" showSlogan={false} locale={locale} settings={settings} />
             </Link>
             <p className="text-sm font-medium text-[#C69A55]">{slogan}</p>
             <p className="text-sm text-slate-300 leading-relaxed max-w-sm">

@@ -11,48 +11,59 @@ import "@fontsource/noto-sans-ethiopic/400.css";
 import "@fontsource/noto-sans-ethiopic/500.css";
 import "@fontsource/noto-sans-ethiopic/600.css";
 import "@fontsource/noto-sans-ethiopic/700.css";
+import { getPublicContent } from "@/lib/data/store";
 import { getCurrentLocale } from "@/lib/i18n/locale";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "KOLASH CONSTRUCTION GROUP | Engineering Excellence. Built on Trust.",
-    template: "%s | KOLASH CONSTRUCTION GROUP",
-  },
-  description:
-    "Kolash Construction Group is an engineering consultancy based in Debre Birhan, Ethiopia, providing Engineering Consultancy, Architectural Design, Structural Engineering, and Construction Supervision.",
-  keywords: [
-    "Kolash Construction Group",
-    "Engineering Consultancy Debre Birhan",
-    "Architectural Design Ethiopia",
-    "Structural Engineering Ethiopia",
-    "Construction Supervision Debre Birhan",
-  ],
-  icons: {
-    icon: "/icon.svg",
-    shortcut: "/icon.svg",
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    alternateLocale: "am_ET",
-    siteName: "KOLASH CONSTRUCTION GROUP",
-    title: "KOLASH CONSTRUCTION GROUP | Engineering Excellence. Built on Trust.",
-    description:
-      "Engineering consultancy based in Debre Birhan, Ethiopia delivering architectural design, structural engineering, and construction supervision.",
-    images: [
-      {
-        url: "/images/hero-building.jpg",
-        width: 1200,
-        height: 675,
-        alt: "Kolash Construction Group — Engineering Excellence. Built on Trust.",
-      },
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getPublicContent();
+  const companyName = settings.company_name_en || "KOLASH CONSTRUCTION GROUP";
+  const slogan = settings.slogan_en || "Engineering Excellence. Built on Trust.";
+  const description =
+    settings.about_description_en ||
+    settings.hero_description_en ||
+    `${companyName} engineering consultancy.`;
+  const icon = settings.favicon_url || settings.logo_url || "/icon.svg";
+  const ogImage = settings.hero_image_url || "/images/hero-building.jpg";
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: `${companyName} | ${slogan}`,
+      template: `%s | ${companyName}`,
+    },
+    description,
+    keywords: [
+      companyName,
+      `Engineering Consultancy ${settings.location_en}`,
+      "Architectural Design Ethiopia",
+      "Structural Engineering Ethiopia",
+      "Construction Supervision",
     ],
-  },
-};
+    icons: {
+      icon,
+      shortcut: icon,
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      alternateLocale: "am_ET",
+      siteName: companyName,
+      title: `${companyName} | ${slogan}`,
+      description,
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 675,
+          alt: `${companyName} — ${slogan}`,
+        },
+      ],
+    },
+  };
+}
 
 export default async function RootLayout({
   children,

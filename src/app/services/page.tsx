@@ -17,20 +17,22 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description:
-    "Engineering Consultancy, Architectural Design, Structural Engineering, and Construction Supervision by Kolash Construction Group.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getPublicContent();
+  return {
+    title: "Services",
+    description: `Engineering Consultancy, Architectural Design, Structural Engineering, and Construction Supervision by ${settings.company_name_en}.`,
+  };
+}
 
 export default async function ServicesPage() {
   const locale = await getCurrentLocale();
-  const dict = getDictionary(locale);
   const { settings, services } = await getPublicContent();
+  const dict = getDictionary(locale, settings);
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} settings={settings} />
 
       <main className="flex-1">
         <PageHero
@@ -151,6 +153,7 @@ export default async function ServicesPage() {
           heading={dict.home.ctaHeading}
           subtitle={dict.home.ctaSubtitle}
           buttonLabel={dict.home.contactUs}
+          imageUrl={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
         />
       </main>
 

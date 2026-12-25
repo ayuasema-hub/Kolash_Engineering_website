@@ -10,11 +10,13 @@ import { getCurrentLocale, pickLocalized } from "@/lib/i18n/locale";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description:
-    "Contact Kolash Construction Group in Debre Birhan, Ethiopia for engineering consultancy, architectural design, structural engineering, and construction supervision.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getPublicContent();
+  return {
+    title: "Contact Us",
+    description: `Contact ${settings.company_name_en} in ${settings.location_en} for engineering consultancy, architectural design, structural engineering, and construction supervision.`,
+  };
+}
 
 export default async function ContactPage({
   searchParams,
@@ -22,8 +24,8 @@ export default async function ContactPage({
   searchParams: Promise<{ service?: string; subject?: string }>;
 }) {
   const locale = await getCurrentLocale();
-  const dict = getDictionary(locale);
   const { settings, services } = await getPublicContent();
+  const dict = getDictionary(locale, settings);
   const query = await searchParams;
 
   const address = pickLocalized(
@@ -45,7 +47,7 @@ export default async function ContactPage({
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} settings={settings} />
 
       <main className="flex-1">
         <PageHero
@@ -53,7 +55,7 @@ export default async function ContactPage({
           subtitle={dict.contact.subtitle}
           breadcrumbLabel={dict.contact.title}
           homeLabel={dict.nav.home}
-          imageUrl="/images/debre-birhan-skyline.jpg"
+          imageUrl={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
         />
 
         <section className="py-14 md:py-20 bg-[#F3F2ED]">
@@ -152,6 +154,7 @@ export default async function ContactPage({
               <ContactFormClient
                 locale={locale}
                 services={services}
+                settings={settings}
                 initialService={query.service || "general"}
                 initialSubject={query.subject || ""}
               />

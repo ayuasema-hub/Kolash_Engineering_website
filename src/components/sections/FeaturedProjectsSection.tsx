@@ -6,18 +6,20 @@ import { ArrowRight, MapPin } from "lucide-react";
 import { useState } from "react";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { pickLocalized } from "@/lib/i18n/utils";
-import type { Locale, ProjectItem } from "@/types/database";
+import type { CompanySettings, Locale, ProjectItem } from "@/types/database";
 
 interface FeaturedProjectsSectionProps {
   locale: Locale;
   projects: ProjectItem[];
+  settings?: Partial<CompanySettings>;
 }
 
 export function FeaturedProjectsSection({
   locale,
   projects,
+  settings,
 }: FeaturedProjectsSectionProps) {
-  const dict = getDictionary(locale);
+  const dict = getDictionary(locale, settings);
   const [filter, setFilter] = useState<"all" | "completed" | "ongoing">("all");
 
   const filtered = projects

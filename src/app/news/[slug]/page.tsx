@@ -35,8 +35,8 @@ export default async function NewsDetailPage({
 }) {
   const { slug } = await params;
   const locale = await getCurrentLocale();
-  const dict = getDictionary(locale);
   const { settings, news } = await getPublicContent();
+  const dict = getDictionary(locale, settings);
   const article = news.find((n) => n.slug === slug);
 
   if (!article) {
@@ -50,7 +50,7 @@ export default async function NewsDetailPage({
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} settings={settings} />
 
       <main className="flex-1">
         <PageHero
@@ -110,6 +110,7 @@ export default async function NewsDetailPage({
           heading={dict.home.ctaHeading}
           subtitle={dict.home.ctaSubtitle}
           buttonLabel={dict.home.contactUs}
+          imageUrl={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
         />
       </main>
 

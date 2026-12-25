@@ -10,20 +10,22 @@ import { getCurrentLocale } from "@/lib/i18n/locale";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Projects",
-  description:
-    "Explore completed and ongoing engineering projects and illustrative portfolio showcases by Kolash Construction Group.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getPublicContent();
+  return {
+    title: "Projects",
+    description: `Explore completed and ongoing engineering projects and illustrative portfolio showcases by ${settings.company_name_en}.`,
+  };
+}
 
 export default async function ProjectsPage() {
   const locale = await getCurrentLocale();
-  const dict = getDictionary(locale);
   const { settings, projects } = await getPublicContent();
+  const dict = getDictionary(locale, settings);
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} settings={settings} />
 
       <main className="flex-1">
         <PageHero
@@ -36,7 +38,11 @@ export default async function ProjectsPage() {
 
         <section className="py-14 md:py-20 bg-[#F3F2ED]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <ProjectsGalleryClient locale={locale} projects={projects} />
+            <ProjectsGalleryClient
+              locale={locale}
+              projects={projects}
+              settings={settings}
+            />
           </div>
         </section>
 
@@ -44,6 +50,7 @@ export default async function ProjectsPage() {
           heading={dict.home.ctaHeading}
           subtitle={dict.home.ctaSubtitle}
           buttonLabel={dict.home.contactUs}
+          imageUrl={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
         />
       </main>
 

@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { Plus, Trash2, Upload, Check, Pencil } from "lucide-react";
-import { useState } from "react";
+import { Plus, Trash2, Upload, Check, Pencil, RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { KolashLogo } from "@/components/brand/KolashLogo";
 import type {
   AdminUserProfile,
   ClientInquiry,
@@ -1277,8 +1278,51 @@ export function TranslationsManager({
 export function SettingsManager({
   settings,
   onMutate,
+  onUploadImage,
 }: EditorSharedProps & { settings: CompanySettings }) {
-  const [form, setForm] = useState(settings);
+  const [form, setForm] = useState<CompanySettings>(settings);
+  const lastSyncedRef = useRef(settings.updated_at);
+
+  useEffect(() => {
+    if (settings.updated_at !== lastSyncedRef.current) {
+      lastSyncedRef.current = settings.updated_at;
+      setForm(settings);
+    }
+  }, [settings]);
+
+  async function handleSettingImageUpload(
+    e: React.ChangeEvent<HTMLInputElement>,
+    field: "logo_url" | "favicon_url" | "hero_image_url" | "about_image_url",
+    successMsg: string
+  ) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const url = await onUploadImage(file, "general");
+    if (!url) return;
+    const nextForm: CompanySettings = { ...form, [field]: url };
+    setForm(nextForm);
+    await onMutate(
+      "settings",
+      "upsert",
+      nextForm as unknown as Record<string, unknown>,
+      successMsg
+    );
+  }
+
+  async function handleResetNullableImage(
+    field: "logo_url" | "favicon_url",
+    successMsg: string
+  ) {
+    const nextForm: CompanySettings = { ...form, [field]: null };
+    setForm(nextForm);
+    await onMutate(
+      "settings",
+      "upsert",
+      nextForm as unknown as Record<string, unknown>,
+      successMsg
+    );
+  }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -1291,17 +1335,14 @@ export function SettingsManager({
   }
 
   return (
-    <form
-      onSubmit={save}
-      className="bg-white rounded-2xl border border-[#E6E4DC] p-6 space-y-5 shadow-xs"
-    >
-      <div className="flex items-center justify-between gap-4 border-b border-[#E6E4DC] pb-4">
+    <form onSubmit={save} className="space-y-6">
+      <div className="bg-white rounded-2xl border border-[#E6E4DC] p-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
         <div>
           <h2 className="font-heading text-xl font-extrabold text-[#172D3D]">
-            Website Settings
+            Website Settings & Dynamic Branding
           </h2>
           <p className="text-xs text-[#4A5560]">
-            Update verified phone number, email, office address, social links, and hero copy.
+            Change company name, logo, slogan, hero content, vision/mission, CTA, contact info, and images dynamically across the entire website.
           </p>
         </div>
         <button
@@ -1309,62 +1350,693 @@ export function SettingsManager({
           className="inline-flex items-center gap-1.5 rounded-md bg-[#C69A55] hover:bg-[#B08540] text-[#172D3D] font-bold text-xs px-5 py-2.5 cursor-pointer"
         >
           <Check className="w-4 h-4" />
-          <span>Save Settings</span>
+          <span>Save All Settings</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className={labelCls}>Official Phone</label>
-          <input
-            className={inputCls}
-            value={form.phone}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })}
-          />
+      {/* 1. Brand Identity & Logo */}
+      <div className="bg-white rounded-2xl border border-[#E6E4DC] p-6 space-y-5 shadow-xs">
+        <div className="border-b border-[#E6E4DC] pb-3">
+          <h3 className="font-heading text-base font-extrabold text-[#172D3D]">
+            1. Brand Name, Logo & Identity
+          </h3>
+          <p className="text-xs text-[#4A5560]">
+            Controls header/footer wordmark, uploaded logo, browser tab title & icon, and brand mentions across all pages.
+          </p>
         </div>
-        <div>
-          <label className={labelCls}>Official Email</label>
-          <input
-            className={inputCls}
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-          />
+
+        {/* Live Logo Preview */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl bg-[#172D3D] p-4 flex flex-col gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
+              Header / Footer Preview (Dark Background)
+            </span>
+            <KolashLogo variant="dark-bg" showSlogan settings={form} />
+          </div>
+          <div className="rounded-xl bg-[#F3F2ED] border border-[#E6E4DC] p-4 flex flex-col gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#4A5560]">
+              Light Background Preview
+            </span>
+            <KolashLogo variant="light-bg" showSlogan settings={form} />
+          </div>
         </div>
-        <div>
-          <label className={labelCls}>Office Address (EN)</label>
-          <input
-            className={inputCls}
-            value={form.office_address_en}
-            onChange={(e) =>
-              setForm({ ...form, office_address_en: e.target.value })
-            }
-          />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className={labelCls}>Full Company Name (EN)</label>
+            <input
+              className={inputCls}
+              value={form.company_name_en}
+              onChange={(e) =>
+                setForm({ ...form, company_name_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Full Company Name (AM)</label>
+            <input
+              className={inputCls}
+              value={form.company_name_am}
+              onChange={(e) =>
+                setForm({ ...form, company_name_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Logo Primary Brand Title (EN)</label>
+            <input
+              className={inputCls}
+              value={form.brand_title_en}
+              onChange={(e) =>
+                setForm({ ...form, brand_title_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Logo Primary Brand Title (AM)</label>
+            <input
+              className={inputCls}
+              value={form.brand_title_am}
+              onChange={(e) =>
+                setForm({ ...form, brand_title_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Logo Subtitle Line (EN)</label>
+            <input
+              className={inputCls}
+              value={form.brand_subtitle_en}
+              onChange={(e) =>
+                setForm({ ...form, brand_subtitle_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Logo Subtitle Line (AM)</label>
+            <input
+              className={inputCls}
+              value={form.brand_subtitle_am}
+              onChange={(e) =>
+                setForm({ ...form, brand_subtitle_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Company Slogan (EN)</label>
+            <input
+              className={inputCls}
+              value={form.slogan_en}
+              onChange={(e) => setForm({ ...form, slogan_en: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Company Slogan (AM)</label>
+            <input
+              className={inputCls}
+              value={form.slogan_am}
+              onChange={(e) => setForm({ ...form, slogan_am: e.target.value })}
+            />
+          </div>
         </div>
-        <div>
-          <label className={labelCls}>Office Address (AM)</label>
-          <input
-            className={inputCls}
-            value={form.office_address_am}
-            onChange={(e) =>
-              setForm({ ...form, office_address_am: e.target.value })
-            }
-          />
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end pt-2">
+          <div>
+            <label className={labelCls}>Custom Logo Image URL (Optional)</label>
+            <input
+              className={inputCls}
+              placeholder="Leave empty for default monogram"
+              value={form.logo_url || ""}
+              onChange={(e) =>
+                setForm({ ...form, logo_url: e.target.value || null })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Logo Display Mode</label>
+            <select
+              className={inputCls}
+              value={form.logo_display_mode || "symbol_and_text"}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  logo_display_mode: e.target
+                    .value as CompanySettings["logo_display_mode"],
+                })
+              }
+            >
+              <option value="symbol_and_text">
+                Symbol / Icon + Brand Text
+              </option>
+              <option value="image_only">
+                Uploaded Logo Image Only
+              </option>
+            </select>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex items-center gap-1.5 rounded-md bg-[#172D3D] hover:bg-[#1E3A4F] text-white font-bold text-xs px-3.5 py-2.5 cursor-pointer">
+              <Upload className="w-3.5 h-3.5 text-[#C69A55]" />
+              <span>Upload Logo</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) =>
+                  handleSettingImageUpload(e, "logo_url", "Logo uploaded and applied.")
+                }
+              />
+            </label>
+            {form.logo_url && (
+              <button
+                type="button"
+                onClick={() =>
+                  handleResetNullableImage("logo_url", "Logo reset to default monogram.")
+                }
+                className="inline-flex items-center gap-1 rounded-md border border-[#E6E4DC] hover:border-red-300 text-xs font-semibold text-[#343A40] px-3 py-2.5 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
         </div>
-        <div>
-          <label className={labelCls}>LinkedIn URL</label>
-          <input
-            className={inputCls}
-            value={form.linkedin_url}
-            onChange={(e) => setForm({ ...form, linkedin_url: e.target.value })}
-          />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+          <div>
+            <label className={labelCls}>Browser Tab Icon / Favicon URL (Optional)</label>
+            <input
+              className={inputCls}
+              placeholder="Defaults to Custom Logo or built-in icon"
+              value={form.favicon_url || ""}
+              onChange={(e) =>
+                setForm({ ...form, favicon_url: e.target.value || null })
+              }
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DC] hover:border-[#C69A55] bg-[#F3F2ED] text-[#172D3D] font-bold text-xs px-3.5 py-2.5 cursor-pointer">
+              <Upload className="w-3.5 h-3.5 text-[#C69A55]" />
+              <span>Upload Favicon</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) =>
+                  handleSettingImageUpload(e, "favicon_url", "Favicon uploaded and applied.")
+                }
+              />
+            </label>
+            {form.favicon_url && (
+              <button
+                type="button"
+                onClick={() =>
+                  handleResetNullableImage("favicon_url", "Favicon reset to default.")
+                }
+                className="inline-flex items-center gap-1 rounded-md border border-[#E6E4DC] text-xs font-semibold text-[#343A40] px-3 py-2.5 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
         </div>
-        <div>
-          <label className={labelCls}>Telegram URL</label>
-          <input
-            className={inputCls}
-            value={form.telegram_url}
-            onChange={(e) => setForm({ ...form, telegram_url: e.target.value })}
-          />
+      </div>
+
+      {/* 2. Hero Section & Images */}
+      <div className="bg-white rounded-2xl border border-[#E6E4DC] p-6 space-y-4 shadow-xs">
+        <div className="border-b border-[#E6E4DC] pb-3">
+          <h3 className="font-heading text-base font-extrabold text-[#172D3D]">
+            2. Homepage Hero & Visuals
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className={labelCls}>Hero Eyebrow (EN)</label>
+            <input
+              className={inputCls}
+              value={form.hero_eyebrow_en}
+              onChange={(e) =>
+                setForm({ ...form, hero_eyebrow_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Hero Eyebrow (AM)</label>
+            <input
+              className={inputCls}
+              value={form.hero_eyebrow_am}
+              onChange={(e) =>
+                setForm({ ...form, hero_eyebrow_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Hero Headline Line 1 (EN)</label>
+            <input
+              className={inputCls}
+              value={form.hero_title_line1_en}
+              onChange={(e) =>
+                setForm({ ...form, hero_title_line1_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Hero Headline Line 2 Gold (EN)</label>
+            <input
+              className={inputCls}
+              value={form.hero_title_line2_en}
+              onChange={(e) =>
+                setForm({ ...form, hero_title_line2_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Hero Headline Line 1 (AM)</label>
+            <input
+              className={inputCls}
+              value={form.hero_title_line1_am}
+              onChange={(e) =>
+                setForm({ ...form, hero_title_line1_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Hero Headline Line 2 Gold (AM)</label>
+            <input
+              className={inputCls}
+              value={form.hero_title_line2_am}
+              onChange={(e) =>
+                setForm({ ...form, hero_title_line2_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Hero Description (EN)</label>
+            <textarea
+              rows={2}
+              className={inputCls}
+              value={form.hero_description_en}
+              onChange={(e) =>
+                setForm({ ...form, hero_description_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Hero Description (AM)</label>
+            <textarea
+              rows={2}
+              className={inputCls}
+              value={form.hero_description_am}
+              onChange={(e) =>
+                setForm({ ...form, hero_description_am: e.target.value })
+              }
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end pt-2">
+          <div>
+            <label className={labelCls}>Hero Background Image URL</label>
+            <div className="flex gap-2">
+              <input
+                className={inputCls}
+                value={form.hero_image_url}
+                onChange={(e) =>
+                  setForm({ ...form, hero_image_url: e.target.value })
+                }
+              />
+              <label className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-[#172D3D] text-white font-bold text-xs px-3 py-2 cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-[#C69A55]" />
+                <span>Upload</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) =>
+                    handleSettingImageUpload(
+                      e,
+                      "hero_image_url",
+                      "Hero background image updated."
+                    )
+                  }
+                />
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>About / Cityscape Image URL</label>
+            <div className="flex gap-2">
+              <input
+                className={inputCls}
+                value={form.about_image_url}
+                onChange={(e) =>
+                  setForm({ ...form, about_image_url: e.target.value })
+                }
+              />
+              <label className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-[#172D3D] text-white font-bold text-xs px-3 py-2 cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-[#C69A55]" />
+                <span>Upload</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) =>
+                    handleSettingImageUpload(
+                      e,
+                      "about_image_url",
+                      "About image updated."
+                    )
+                  }
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. About, Vision, Mission & Global CTA */}
+      <div className="bg-white rounded-2xl border border-[#E6E4DC] p-6 space-y-4 shadow-xs">
+        <div className="border-b border-[#E6E4DC] pb-3">
+          <h3 className="font-heading text-base font-extrabold text-[#172D3D]">
+            3. About, Vision, Mission & CTA Banner
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className={labelCls}>About Heading (EN)</label>
+            <input
+              className={inputCls}
+              value={form.about_title_en}
+              onChange={(e) =>
+                setForm({ ...form, about_title_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>About Heading (AM)</label>
+            <input
+              className={inputCls}
+              value={form.about_title_am}
+              onChange={(e) =>
+                setForm({ ...form, about_title_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>About Description (EN)</label>
+            <textarea
+              rows={3}
+              className={inputCls}
+              value={form.about_description_en}
+              onChange={(e) =>
+                setForm({ ...form, about_description_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>About Description (AM)</label>
+            <textarea
+              rows={3}
+              className={inputCls}
+              value={form.about_description_am}
+              onChange={(e) =>
+                setForm({ ...form, about_description_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Vision Statement (EN)</label>
+            <textarea
+              rows={2}
+              className={inputCls}
+              value={form.vision_en}
+              onChange={(e) => setForm({ ...form, vision_en: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Vision Statement (AM)</label>
+            <textarea
+              rows={2}
+              className={inputCls}
+              value={form.vision_am}
+              onChange={(e) => setForm({ ...form, vision_am: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Mission Statement (EN)</label>
+            <textarea
+              rows={2}
+              className={inputCls}
+              value={form.mission_en}
+              onChange={(e) => setForm({ ...form, mission_en: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Mission Statement (AM)</label>
+            <textarea
+              rows={2}
+              className={inputCls}
+              value={form.mission_am}
+              onChange={(e) => setForm({ ...form, mission_am: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>CTA Banner Heading (EN)</label>
+            <input
+              className={inputCls}
+              value={form.cta_heading_en}
+              onChange={(e) =>
+                setForm({ ...form, cta_heading_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>CTA Banner Heading (AM)</label>
+            <input
+              className={inputCls}
+              value={form.cta_heading_am}
+              onChange={(e) =>
+                setForm({ ...form, cta_heading_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>CTA Banner Subtitle (EN)</label>
+            <input
+              className={inputCls}
+              value={form.cta_subtitle_en}
+              onChange={(e) =>
+                setForm({ ...form, cta_subtitle_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>CTA Banner Subtitle (AM)</label>
+            <input
+              className={inputCls}
+              value={form.cta_subtitle_am}
+              onChange={(e) =>
+                setForm({ ...form, cta_subtitle_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>CTA Button Label (EN)</label>
+            <input
+              className={inputCls}
+              value={form.cta_button_en}
+              onChange={(e) =>
+                setForm({ ...form, cta_button_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>CTA Button Label (AM)</label>
+            <input
+              className={inputCls}
+              value={form.cta_button_am}
+              onChange={(e) =>
+                setForm({ ...form, cta_button_am: e.target.value })
+              }
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* 4. Contact, Location, Social & Footer */}
+      <div className="bg-white rounded-2xl border border-[#E6E4DC] p-6 space-y-4 shadow-xs">
+        <div className="border-b border-[#E6E4DC] pb-3">
+          <h3 className="font-heading text-base font-extrabold text-[#172D3D]">
+            4. Contact Details, Location, Social Links & Footer
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className={labelCls}>Location Badge (EN)</label>
+            <input
+              className={inputCls}
+              value={form.location_en}
+              onChange={(e) =>
+                setForm({ ...form, location_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Location Badge (AM)</label>
+            <input
+              className={inputCls}
+              value={form.location_am}
+              onChange={(e) =>
+                setForm({ ...form, location_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Official Phone</label>
+            <input
+              className={inputCls}
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Official Email</label>
+            <input
+              className={inputCls}
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Office Address (EN)</label>
+            <input
+              className={inputCls}
+              value={form.office_address_en}
+              onChange={(e) =>
+                setForm({ ...form, office_address_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Office Address (AM)</label>
+            <input
+              className={inputCls}
+              value={form.office_address_am}
+              onChange={(e) =>
+                setForm({ ...form, office_address_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Working Hours (EN)</label>
+            <input
+              className={inputCls}
+              value={form.working_hours_en}
+              onChange={(e) =>
+                setForm({ ...form, working_hours_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Working Hours (AM)</label>
+            <input
+              className={inputCls}
+              value={form.working_hours_am}
+              onChange={(e) =>
+                setForm({ ...form, working_hours_am: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Map Latitude</label>
+            <input
+              type="number"
+              step="any"
+              className={inputCls}
+              value={form.map_lat}
+              onChange={(e) =>
+                setForm({ ...form, map_lat: parseFloat(e.target.value) || 0 })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Map Longitude</label>
+            <input
+              type="number"
+              step="any"
+              className={inputCls}
+              value={form.map_lng}
+              onChange={(e) =>
+                setForm({ ...form, map_lng: parseFloat(e.target.value) || 0 })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>LinkedIn URL</label>
+            <input
+              className={inputCls}
+              value={form.linkedin_url}
+              onChange={(e) => setForm({ ...form, linkedin_url: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Facebook URL</label>
+            <input
+              className={inputCls}
+              value={form.facebook_url}
+              onChange={(e) => setForm({ ...form, facebook_url: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Telegram URL</label>
+            <input
+              className={inputCls}
+              value={form.telegram_url}
+              onChange={(e) => setForm({ ...form, telegram_url: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>YouTube URL</label>
+            <input
+              className={inputCls}
+              value={form.youtube_url}
+              onChange={(e) => setForm({ ...form, youtube_url: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Footer Rights Text (EN)</label>
+            <input
+              className={inputCls}
+              value={form.footer_rights_en}
+              onChange={(e) =>
+                setForm({ ...form, footer_rights_en: e.target.value })
+              }
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Footer Rights Text (AM)</label>
+            <input
+              className={inputCls}
+              value={form.footer_rights_am}
+              onChange={(e) =>
+                setForm({ ...form, footer_rights_am: e.target.value })
+              }
+            />
+          </div>
+        </div>
+
+        <div className="pt-3 border-t border-[#E6E4DC] flex justify-end">
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#C69A55] hover:bg-[#B08540] text-[#172D3D] font-bold text-xs px-5 py-2.5 cursor-pointer"
+          >
+            <Check className="w-4 h-4" />
+            <span>Save All Settings</span>
+          </button>
         </div>
       </div>
     </form>

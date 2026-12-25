@@ -10,20 +10,22 @@ import { getCurrentLocale } from "@/lib/i18n/locale";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "News & Updates",
-  description:
-    "Latest updates, engineering insights, and corporate announcements from Kolash Construction Group.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getPublicContent();
+  return {
+    title: "News & Updates",
+    description: `Latest updates, engineering insights, and corporate announcements from ${settings.company_name_en}.`,
+  };
+}
 
 export default async function NewsPage() {
   const locale = await getCurrentLocale();
-  const dict = getDictionary(locale);
   const { settings, news } = await getPublicContent();
+  const dict = getDictionary(locale, settings);
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} settings={settings} />
 
       <main className="flex-1">
         <PageHero
@@ -47,6 +49,7 @@ export default async function NewsPage() {
           heading={dict.home.ctaHeading}
           subtitle={dict.home.ctaSubtitle}
           buttonLabel={dict.home.contactUs}
+          imageUrl={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
         />
       </main>
 

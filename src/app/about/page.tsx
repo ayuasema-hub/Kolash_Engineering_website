@@ -12,20 +12,22 @@ import { getCurrentLocale, pickLocalized } from "@/lib/i18n/locale";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description:
-    "Learn about Kolash Construction Group, our vision, mission, core values, and engineering approach in Debre Birhan, Ethiopia.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getPublicContent();
+  return {
+    title: "About Us",
+    description: `Learn about ${settings.company_name_en}, our vision, mission, core values, and engineering approach in ${settings.location_en}.`,
+  };
+}
 
 export default async function AboutPage() {
   const locale = await getCurrentLocale();
-  const dict = getDictionary(locale);
   const { settings } = await getPublicContent();
+  const dict = getDictionary(locale, settings);
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} settings={settings} />
 
       <main className="flex-1">
         <PageHero
@@ -33,7 +35,7 @@ export default async function AboutPage() {
           subtitle={dict.about.subtitle}
           breadcrumbLabel={dict.about.title}
           homeLabel={dict.nav.home}
-          imageUrl="/images/debre-birhan-skyline.jpg"
+          imageUrl={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
         />
 
         {/* Who We Are & Foundation */}
@@ -202,6 +204,7 @@ export default async function AboutPage() {
           heading={dict.home.ctaHeading}
           subtitle={dict.home.ctaSubtitle}
           buttonLabel={dict.home.contactUs}
+          imageUrl={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
         />
       </main>
 

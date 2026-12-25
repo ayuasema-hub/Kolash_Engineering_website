@@ -28,7 +28,14 @@ const LOCAL_STORE_PATH = path.join(process.cwd(), "data", "local-store.json");
 async function ensureLocalStore(): Promise<CmsStore> {
   try {
     const raw = await fs.readFile(LOCAL_STORE_PATH, "utf8");
-    return JSON.parse(raw) as CmsStore;
+    const parsed = JSON.parse(raw) as CmsStore;
+    return {
+      ...parsed,
+      settings: {
+        ...initialSeedStore.settings,
+        ...(parsed.settings || {}),
+      },
+    };
   } catch {
     await fs.mkdir(path.dirname(LOCAL_STORE_PATH), { recursive: true });
     await fs.writeFile(
@@ -144,8 +151,10 @@ export async function getPublicContent(): Promise<PublicSiteContent> {
           })) as ProjectItem[];
 
           return {
-            settings:
-              (settingsRes.data as CompanySettings) || initialSeedStore.settings,
+            settings: {
+              ...initialSeedStore.settings,
+              ...((settingsRes.data as Partial<CompanySettings>) || {}),
+            },
             services:
               (servicesRes.data as ServiceItem[])?.length > 0
                 ? (servicesRes.data as ServiceItem[])
@@ -331,8 +340,10 @@ export async function getAdminStore(): Promise<
           imagesByProject.set(img.project_id, list);
         }
         return {
-          settings:
-            (settingsRes.data as CompanySettings) || initialSeedStore.settings,
+          settings: {
+            ...initialSeedStore.settings,
+            ...((settingsRes.data as Partial<CompanySettings>) || {}),
+          },
           services: (servicesRes.data as ServiceItem[]) || [],
           projects: (projectsRes.data || []).map((p) => ({
             ...p,
@@ -376,13 +387,23 @@ export async function updateCompanySettings(
           .eq("id", existing.id)
           .select()
           .single();
-        if (!error && data) return data as CompanySettings;
+        if (!error && data) {
+          return {
+            ...initialSeedStore.settings,
+            ...(data as Partial<CompanySettings>),
+          };
+        }
       }
     }
   }
 
   const store = await ensureLocalStore();
-  store.settings = { ...store.settings, ...patch, updated_at: now };
+  store.settings = {
+    ...initialSeedStore.settings,
+    ...store.settings,
+    ...patch,
+    updated_at: now,
+  };
   appendLocalActivity(store, actorEmail, "updated", "settings", "Website Settings");
   await writeLocalStore(store);
   return store.settings;

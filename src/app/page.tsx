@@ -24,24 +24,28 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const locale = await getCurrentLocale();
-  const dict = getDictionary(locale);
   const { settings, services, projects, partners, news } =
     await getPublicContent();
+  const dict = getDictionary(locale, settings);
 
   const trustIcons = [Compass, Building2, ShieldCheck, CheckCircle2];
   const featuredNews = news.slice(0, 3);
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} settings={settings} />
 
       <main className="flex-1">
         {/* HERO SECTION */}
         <section className="relative bg-[#172D3D] overflow-hidden">
           <div className="absolute inset-0">
             <Image
-              src="/images/hero-building.jpg"
-              alt="Modern architectural commercial building at dusk"
+              src={settings.hero_image_url || "/images/hero-building.jpg"}
+              alt={pickLocalized(
+                locale,
+                settings.company_name_en,
+                settings.company_name_am
+              )}
               fill
               priority
               sizes="100vw"
@@ -185,8 +189,8 @@ export default async function HomePage() {
               <div className="relative rounded-2xl overflow-hidden shadow-xl border border-[#E6E4DC]">
                 <div className="relative aspect-[16/10] w-full">
                   <Image
-                    src="/images/debre-birhan-skyline.jpg"
-                    alt="Debre Birhan architectural and urban landscape"
+                    src={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
+                    alt={pickLocalized(locale, settings.location_en, settings.location_am)}
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover"
@@ -286,7 +290,11 @@ export default async function HomePage() {
         </section>
 
         {/* 03 / FEATURED PROJECTS */}
-        <FeaturedProjectsSection locale={locale} projects={projects} />
+        <FeaturedProjectsSection
+          locale={locale}
+          projects={projects}
+          settings={settings}
+        />
 
         {/* 04 / TEAM & 05 / PARTNERS SPLIT SHOWCASE */}
         <section className="bg-white py-16 md:py-24">
@@ -512,6 +520,7 @@ export default async function HomePage() {
           subtitle={dict.home.ctaSubtitle}
           buttonLabel={dict.home.contactUs}
           href="/contact"
+          imageUrl={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
         />
       </main>
 

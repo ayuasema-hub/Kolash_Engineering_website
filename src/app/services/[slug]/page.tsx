@@ -39,8 +39,8 @@ export default async function ServiceDetailPage({
 }) {
   const { slug } = await params;
   const locale = await getCurrentLocale();
-  const dict = getDictionary(locale);
   const { settings, services } = await getPublicContent();
+  const dict = getDictionary(locale, settings);
   const service = services.find((s) => s.slug === slug);
 
   if (!service) {
@@ -67,7 +67,7 @@ export default async function ServiceDetailPage({
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} settings={settings} />
 
       <main className="flex-1">
         <PageHero
@@ -198,6 +198,7 @@ export default async function ServiceDetailPage({
           heading={dict.home.ctaHeading}
           subtitle={dict.home.ctaSubtitle}
           buttonLabel={dict.home.contactUs}
+          imageUrl={settings.about_image_url || "/images/debre-birhan-skyline.jpg"}
         />
       </main>
 
